@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bank of Ludera</title>
+    <style>
+        body {
+            background: #f4e1b9 url('parchment.jpg') repeat;
+            font-family: 'Garamond', serif;
+            color: #3b2f2f;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            color: #6b4a2f;
+        }
+        .box {
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 3px solid #a67c52;
+            border-radius: 10px;
+            padding: 20px;
+            max-width: 500px;
+            margin: auto;
+            margin-bottom: 20px;
+        }
+        button {
+            background-color: #d4af37;
+            color: #3b2f2f;
+            font-weight: bold;
+            padding: 10px 20px;
+            border: 2px solid #a67c52;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #c19e34;
+        }
+        input {
+            padding: 8px;
+            border: 2px solid #a67c52;
+            border-radius: 5px;
+            margin: 5px;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        .online {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏦 Bank of Ludera 🏦</h1>
+
+    <div class="box">
+        <p><b>Your Name:</b> <span id="playerName"></span></p>
+        <p><b>Your Gold:</b> <span id="playerGold">0</span> gp</p>
+    </div>
+
+    <div class="box">
+        <h2>Transfer Gold</h2>
+        <input id="toName" placeholder="Recipient Name">
+        <input id="amount" type="number" placeholder="Amount">
+        <button onclick="sendGold()">Send</button>
+    </div>
+
+    <div class="box">
+        <h2>All Players</h2>
+        <ul id="playerList"></ul>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let myName = prompt("Enter your name:");
+        document.getElementById("playerName").innerText = myName;
+        socket.emit("setName", myName);
+
+        socket.on("updatePlayers", (players) => {
+            const list = document.getElementById("playerList");
+            list.innerHTML = "";
+            for (const id in players) {
+                const p = players[id];
+                let status = p.online ? " <span class='online'>(online)</span>" : "";
+                list.innerHTML += `<li>${p.name} - ${p.gold} gp${status}</li>`;
+                if (p.name === myName) {
+                    document.getElementById("playerGold").innerText = p.gold;
+                }
+            }
+        });
+
+        function sendGold() {
+            const toName = document.getElementById("toName").value;
+            const amount = document.getElementById("amount").value;
+            socket.emit("transferGold", { toName, amount });
+        }
+    </script>
+</body>
+</html>
